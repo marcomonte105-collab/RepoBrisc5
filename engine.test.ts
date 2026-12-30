@@ -44,3 +44,14 @@ test('observe non espone mani altrui né seed', () => {
   for (const key of ['hands', 'monte', 'seed', 'partner']) assert.ok(!(key in o));
   assert.equal(o.scarto, undefined);
 });
+
+import { quote } from './engine.ts';
+test('quote: fasce, cappotto, casi indefiniti', () => {
+  const s = (target: number, made: boolean, cappotto: any = null, partner: any = 1) =>
+    ({ rules: { players: 5 }, target, declarer: 0, partner, result: { made, cappotto, points: [0, 0, 0, 0, 0] } }) as any;
+  for (const [x, q] of [[60, .5], [80, .5], [81, 1], [100, 1], [101, 1.5], [119, 1.5], [120, 3]])
+    assert.deepEqual(quote(s(x, true)), [2 * q, q, -q, -q, -q]);
+  assert.deepEqual(quote(s(90, false, 'avversari')), [-4, -2, 2, 2, 2]);
+  assert.deepEqual(quote(s(120, true, 'chiamante')), [6, 3, -3, -3, -3]);
+  assert.equal(quote(s(90, true, null, null)), null);
+});

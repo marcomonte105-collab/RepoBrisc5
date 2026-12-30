@@ -196,3 +196,12 @@ export function observe(s: State, seat: Seat) {
   });
 }
 export type Observation = ReturnType<typeof observe>;
+
+/** Quote di partita della mano. null: caso non ancora definito (chiamante da solo, tavolo a 6). */
+export function quote(s: State): number[] | null {
+  const r = s.result, x = s.target;
+  if (!r || x === undefined || s.rules.players !== 5 || s.partner == null) return null;
+  const base = x === 120 ? 3 : x > 100 ? 1.5 : x > 80 ? 1 : 0.5;
+  const q = (r.cappotto && x !== 120 ? 2 * base : base) * (r.made ? 1 : -1);
+  return r.points.map((_, i) => (i === s.declarer ? 2 * q : i === s.partner ? q : -q));
+}

@@ -3,11 +3,13 @@ const nomi = n => ['Tu', 'Anna', 'Bruno', 'Carla', 'Dino', 'Elena'].slice(0, n);
 const RN = { A: 'Asso', '3': '3', R: 'Re', C: 'Cavallo', F: 'Fante' };
 const SN = { denari: 'Denari', coppe: 'Coppe', bastoni: 'Bastoni', spade: 'Spade' };
 const nome = c => `${RN[rk(c)] ?? rk(c)} di ${SN[seme(c)]}`;
-let S, scelte = [], dalMonte = [], pausa = false, avviso = '', partenza, mosse, timer;
+const fmt = q => (q > 0 ? '+' : '') + String(q).replace('.', ',');
+let totali = [], S, scelte = [], dalMonte = [], pausa = false, avviso = '', partenza, mosse, timer;
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 function nuova(dealer) {
   clearTimeout(timer);
   const players = +$('np').value, sd = seed();
+  if (totali.length !== players) totali = Array(players).fill(0);
   dealer = dealer ?? players - 1;
   S = newHand(sd, dealer % players, { ...DEFAULT_RULES, players });
   partenza = { seed: sd, dealer: dealer % players, players }; mosse = [];
@@ -24,6 +26,7 @@ function fai(a) {
   }
   if (a.type === 'TRUMP' && a.seat === 0) dalMonte = prima.monte;
   if (S.tricks.length > presi) { pausa = true; calaLeCarte(); }
+  if (prima.phase !== 'FINE' && S.phase === 'FINE') quote(S)?.forEach((q, i) => (totali[i] += q));
   render();
 }
 // Se chi esce ha solo briscole e l'altra squadra non ne ha più, le prese restanti sono decise.
@@ -66,7 +69,7 @@ function render() {
   else if (fine) {
     const r = o.result, lato = r.declarerSide.map(i => N[i]).join(' e ');
     msg = `${lato}: ${r.declarerPoints} punti su ${o.target}. ${r.made ? 'Chiamata riuscita.' : 'Chiamata fallita.'}${r.cappotto ? ' Cappotto!' : ''}` + avviso;
-    az = `<button id="prossima">Prossima mano</button><p>Monte: ${o.scarto.map(nome).join(', ')} (${punti(o.scarto)} punti, a ${N[o.tricks.at(-1).winner]}).</p><p>Punti: ${N.map((n, i) => `${n} ${r.points[i]}`).join(', ')}.</p><details><summary>Dati della mano, da incollare se trovi un errore</summary><textarea readonly rows="4">${JSON.stringify({ ...partenza, mosse })}</textarea></details>`;
+    az = `<button id="prossima">Prossima mano</button><p>Monte: ${o.scarto.map(nome).join(', ')} (${punti(o.scarto)} punti, a ${N[o.tricks.at(-1).winner]}).</p><p>Punti: ${N.map((n, i) => `${n} ${r.points[i]}`).join(', ')}.</p><p>${quote(S) ? `Quote della mano: ${N.map((n, i) => `${n} ${fmt(quote(S)[i])}`).join(', ')}.` : 'Mano non conteggiata: punteggio non definito per questo caso.'}</p><p>Partita: ${N.map((n, i) => `${n} ${fmt(totali[i])}`).join(', ')}.</p><details><summary>Dati della mano, da incollare se trovi un errore</summary><textarea readonly rows="4">${JSON.stringify({ ...partenza, mosse })}</textarea></details>`;
   } else if (mio && o.phase === 'ASTA') {
     const min = o.auction.high === null ? o.rules.minBid : o.auction.high + 1;
     msg += ` Asta: ${o.auction.high === null ? 'nessuna offerta' : `offerta ${o.auction.high} di ${N[o.auction.highSeat]}`}.`;
