@@ -26,6 +26,18 @@ button,select,input{font:inherit;padding:8px 14px;border-radius:6px;border:0;bac
 .carta,button.carta{width:64px;height:105px;padding:0;border:0;background:var(--carta)}
 .carta img{width:100%;height:100%;border-radius:8px;display:block}.carta i{position:absolute;right:-3px;bottom:-3px;background:#16233a;color:#fff;font-style:normal;border-radius:8px;padding:0 5px;min-height:0}
 #banco .carta{width:52px;height:85px}#banco .carta i{display:block}footer{font-size:.75rem;margin-top:12px}footer a{color:inherit}
+@media (orientation:landscape) and (max-height:540px){
+body{font-size:14px;line-height:1.25}
+main{max-width:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:8px;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:2px max(6px,env(safe-area-inset-right,0px)) 2px max(6px,env(safe-area-inset-left,0px))}
+#tavolo{grid-area:1/1/5/2;width:100%;height:100%;min-height:0;margin:0 auto}
+main>.riga{grid-area:1/2}#stato{grid-area:2/2}#msg{grid-area:3/2;margin:2px 0}#azioni{grid-area:4/2;overflow:auto;min-height:0;align-content:flex-start;gap:4px}
+#mano{grid-area:5/1/6/3;margin:0;padding-top:8px;gap:4px;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto}
+main>details{grid-area:6/1/7/3}footer{grid-area:7/1/8/3}
+h1{font-size:1rem}#stato{gap:0 10px;margin:2px 0;padding:2px 0;font-size:.85rem}#azioni p{margin:0;font-size:.85rem}
+button,select,input{padding:5px 9px}input{width:64px;font-size:16px}
+#mano .carta{width:46px;height:75px;flex:none}#banco .carta{width:34px;height:56px}#azioni .carta{width:36px;height:59px}
+#verso{font-size:60px}.posto{min-width:58px;padding:1px 5px;font-size:.75rem;line-height:1.1;border-bottom-width:2px}.posto em{font-size:.65rem;line-height:1}.posto em:empty,.posto span:nth-of-type(1){display:none}
+}
 </style></head><body><main>
 <div class="riga"><h1>Briscola in 5</h1><span><select id="np" aria-label="Giocatori"><option value="5">5 giocatori</option><option value="6">6 giocatori</option></select> <button id="nuova">Nuova mano</button></span></div>
 <div id="stato"></div><div id="tavolo"><div id="verso" title="Si gioca in senso antiorario">↺</div><div id="avversari"></div><div id="banco"></div><div id="io"></div></div><p id="msg" aria-live="polite"></p><div id="azioni"></div><div id="mano"></div>
